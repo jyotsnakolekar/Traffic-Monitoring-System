@@ -1,15 +1,39 @@
 import { useLenis } from '@/hooks/useLenis';
 import { useTheme } from '@/hooks/useTheme';
 import { useTrafficData } from '@/hooks/useTrafficData';
+import { useGeolocation } from '@/hooks/useGeolocation';
 import Header from '@/components/Header';
 import TrafficMap from '@/components/TrafficMap';
 import TrafficInfoPanel from '@/components/TrafficInfoPanel';
 import TeamSection from '@/components/TeamSection';
+import LocationSearch from '@/components/LocationSearch';
+import { useEffect } from 'react';
+import { toast } from 'sonner';
 
 const Index = () => {
   useLenis();
   const { isDark, toggle } = useTheme();
-  const { data, isLoading, refresh } = useTrafficData(30000);
+  const { data, isLoading, refresh, updateLocation, currentLocation } = useTrafficData(30000);
+  const { lat, lng, error, loading: geoLoading, getCurrentLocation } = useGeolocation();
+
+  // Handle geolocation result
+  useEffect(() => {
+    if (lat && lng) {
+      updateLocation(lat, lng, 'My Location');
+      toast.success('Location detected! Showing nearby traffic.');
+    }
+  }, [lat, lng, updateLocation]);
+
+  useEffect(() => {
+    if (error) {
+      toast.error(`Location error: ${error}`);
+    }
+  }, [error]);
+
+  const handleLocationSelect = (lat: number, lng: number, name: string) => {
+    updateLocation(lat, lng, name);
+    toast.success(`Showing traffic for ${name}`);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -31,11 +55,25 @@ const Index = () => {
             </div>
           </section>
 
+          {/* Location Search */}
+          <section className="animate-slide-up animation-delay-50">
+            <LocationSearch
+              onLocationSelect={handleLocationSelect}
+              onLiveLocation={getCurrentLocation}
+              isLoadingLocation={geoLoading}
+            />
+          </section>
+
           {/* Map Section */}
           <section className="mb-8 animate-slide-up animation-delay-100">
             <div className="glass-card p-4 md:p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="section-title">Live Traffic Map</h2>
+                <div>
+                  <h2 className="section-title">Live Traffic Map</h2>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Currently viewing: <span className="text-primary font-medium">{currentLocation.name}</span>
+                  </p>
+                </div>
                 <div className="flex items-center gap-2">
                   <span className="relative flex h-3 w-3">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
@@ -44,7 +82,11 @@ const Index = () => {
                   <span className="text-sm text-muted-foreground">Live</span>
                 </div>
               </div>
-              <TrafficMap points={data?.points || []} isDark={isDark} />
+              <TrafficMap 
+                points={data?.points || []} 
+                isDark={isDark} 
+                center={{ lat: currentLocation.lat, lng: currentLocation.lng }}
+              />
             </div>
           </section>
 
