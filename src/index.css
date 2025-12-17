@@ -198,6 +198,10 @@
     animation-delay: 100ms;
   }
 
+  .animation-delay-50 {
+    animation-delay: 50ms;
+  }
+
   .animation-delay-200 {
     animation-delay: 200ms;
   }

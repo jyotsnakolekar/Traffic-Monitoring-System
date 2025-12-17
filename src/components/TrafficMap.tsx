@@ -6,6 +6,7 @@ import type { TrafficPoint } from '@/hooks/useTrafficData';
 interface TrafficMapProps {
   points: TrafficPoint[];
   isDark: boolean;
+  center?: { lat: number; lng: number };
 }
 
 const getTrafficColor = (congestion: 'low' | 'medium' | 'heavy') => {
@@ -19,12 +20,14 @@ const getTrafficColor = (congestion: 'low' | 'medium' | 'heavy') => {
   }
 };
 
-const TrafficMap = ({ points, isDark }: TrafficMapProps) => {
+const TrafficMap = ({ points, isDark, center }: TrafficMapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef<L.CircleMarker[]>([]);
   const [isMapReady, setIsMapReady] = useState(false);
+
+  const defaultCenter = center || { lat: 40.7128, lng: -74.006 };
 
   const getTileUrl = (dark: boolean) =>
     dark
@@ -37,7 +40,7 @@ const TrafficMap = ({ points, isDark }: TrafficMapProps) => {
 
     mapRef.current = L.map(mapContainer.current, {
       zoomControl: true,
-    }).setView([40.7128, -74.006], 12);
+    }).setView([defaultCenter.lat, defaultCenter.lng], 12);
 
     tileLayerRef.current = L.tileLayer(getTileUrl(isDark), {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -53,6 +56,12 @@ const TrafficMap = ({ points, isDark }: TrafficMapProps) => {
       }
     };
   }, []);
+
+  // Update map center when location changes
+  useEffect(() => {
+    if (!mapRef.current || !center) return;
+    mapRef.current.flyTo([center.lat, center.lng], 12, { duration: 1.5 });
+  }, [center?.lat, center?.lng]);
 
   // Update tile layer when theme changes
   useEffect(() => {
