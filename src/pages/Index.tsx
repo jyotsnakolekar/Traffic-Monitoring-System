@@ -16,9 +16,9 @@ const Index = () => {
   const { data, isLoading, refresh, updateLocation, currentLocation } = useTrafficData(30000);
   const { lat, lng, error, loading: geoLoading, getCurrentLocation } = useGeolocation();
 
-  // Handle geolocation result
+  // Handle geolocation result - update location and show on map
   useEffect(() => {
-    if (lat && lng) {
+    if (lat !== null && lng !== null) {
       updateLocation(lat, lng, 'My Location');
       toast.success('Location detected! Showing nearby traffic.');
     }

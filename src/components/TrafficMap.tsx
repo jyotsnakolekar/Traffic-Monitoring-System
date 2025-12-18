@@ -139,7 +139,7 @@ const TrafficMap = ({ points, isDark, center, userLocation }: TrafficMapProps) =
     });
   }, [points]);
 
-  // Add user location marker
+  // Add user location marker and fly to it
   useEffect(() => {
     if (!mapRef.current) return;
     const map = mapRef.current;
@@ -153,31 +153,41 @@ const TrafficMap = ({ points, isDark, center, userLocation }: TrafficMapProps) =
     }
 
     if (userLocation) {
+      // Fly to user location
+      try {
+        map.flyTo([userLocation.lat, userLocation.lng], 14, { duration: 1.5 });
+      } catch (e) {
+        setMapKey(prev => prev + 1);
+      }
+
       const userIcon = L.divIcon({
         className: 'user-location-marker',
         html: `
           <div style="position: relative;">
-            <div style="width: 20px; height: 20px; background: #3b82f6; border: 3px solid white; border-radius: 50%; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.5);"></div>
-            <div style="position: absolute; top: -2px; left: -2px; width: 24px; height: 24px; background: rgba(59, 130, 246, 0.3); border-radius: 50%; animation: pulse 2s infinite;"></div>
+            <div style="width: 24px; height: 24px; background: #3b82f6; border: 4px solid white; border-radius: 50%; box-shadow: 0 2px 10px rgba(59, 130, 246, 0.6);"></div>
+            <div style="position: absolute; top: -4px; left: -4px; width: 32px; height: 32px; background: rgba(59, 130, 246, 0.3); border-radius: 50%; animation: pulse 2s infinite;"></div>
           </div>
         `,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
       });
 
       const marker = L.marker([userLocation.lat, userLocation.lng], { icon: userIcon })
         .bindPopup(`
-          <div style="padding: 8px; min-width: 120px;">
+          <div style="padding: 10px; min-width: 140px;">
             <h3 style="font-weight: 600; font-size: 14px; margin: 0; color: #0f172a;">📍 Your Location</h3>
-            <p style="font-size: 12px; margin: 4px 0 0; color: #475569;">Lat: ${userLocation.lat.toFixed(4)}</p>
+            <p style="font-size: 12px; margin: 6px 0 0; color: #475569;">Lat: ${userLocation.lat.toFixed(4)}</p>
             <p style="font-size: 12px; margin: 4px 0 0; color: #475569;">Lng: ${userLocation.lng.toFixed(4)}</p>
           </div>
         `)
         .addTo(map);
       
       userMarkerRef.current = marker;
+      
+      // Open popup automatically
+      marker.openPopup();
     }
-  }, [userLocation]);
+  }, [userLocation?.lat, userLocation?.lng]);
 
   return (
     <div className="relative w-full h-[500px] md:h-[600px] rounded-xl overflow-hidden">
