@@ -93,33 +93,52 @@ const LocationSearch = ({ onLocationSelect, onLiveLocation, isLoadingLocation }:
           <label className="text-sm text-muted-foreground mb-1.5 block">
             {scope === 'world' ? 'Search any city' : `Search cities in ${countries.find(c => c.code === scope)?.name || ''}`}
           </label>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Type to search cities..."
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setIsDropdownOpen(true); }}
-              onFocus={() => setIsDropdownOpen(true)}
-              className="pl-10 bg-background border-border"
-            />
-            {isDropdownOpen && filteredCities.length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-background border border-border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
-                {filteredCities.map((city, idx) => (
-                  <button
-                    key={`${city.name}-${city.country}-${idx}`}
-                    onClick={() => handleCitySelect(city)}
-                    className="w-full px-4 py-3 text-left hover:bg-accent/50 flex items-center justify-between transition-colors first:rounded-t-lg last:rounded-b-lg"
-                  >
-                    <div>
-                      <span className="font-medium">{city.name}</span>
-                      <span className="text-muted-foreground text-sm ml-2">{city.country}</span>
-                    </div>
-                    <ChevronDown className="w-4 h-4 text-muted-foreground rotate-[-90deg]" />
-                  </button>
-                ))}
-              </div>
-            )}
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Type to search cities..."
+                value={searchQuery}
+                onChange={(e) => { setSearchQuery(e.target.value); setIsDropdownOpen(true); }}
+                onFocus={() => setIsDropdownOpen(true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && filteredCities.length > 0) {
+                    handleCitySelect(filteredCities[0]);
+                  }
+                }}
+                className="pl-10 bg-background border-border"
+              />
+              {isDropdownOpen && filteredCities.length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-1 bg-background border border-border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
+                  {filteredCities.map((city, idx) => (
+                    <button
+                      key={`${city.name}-${city.country}-${idx}`}
+                      onClick={() => handleCitySelect(city)}
+                      className="w-full px-4 py-3 text-left hover:bg-accent/50 flex items-center justify-between transition-colors first:rounded-t-lg last:rounded-b-lg"
+                    >
+                      <div>
+                        <span className="font-medium">{city.name}</span>
+                        <span className="text-muted-foreground text-sm ml-2">{city.country}</span>
+                      </div>
+                      <ChevronDown className="w-4 h-4 text-muted-foreground rotate-[-90deg]" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <Button
+              onClick={() => {
+                if (filteredCities.length > 0) {
+                  handleCitySelect(filteredCities[0]);
+                }
+              }}
+              disabled={filteredCities.length === 0 || !searchQuery}
+              className="shrink-0"
+            >
+              <Search className="w-4 h-4 mr-2" />
+              Search
+            </Button>
           </div>
         </div>
 
