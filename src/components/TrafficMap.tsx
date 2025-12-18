@@ -7,6 +7,7 @@ interface TrafficMapProps {
   points: TrafficPoint[];
   isDark: boolean;
   center?: { lat: number; lng: number };
+  userLocation?: { lat: number; lng: number } | null;
 }
 
 const getTrafficColor = (congestion: 'low' | 'medium' | 'heavy') => {
@@ -20,11 +21,12 @@ const getTrafficColor = (congestion: 'low' | 'medium' | 'heavy') => {
   }
 };
 
-const TrafficMap = ({ points, isDark, center }: TrafficMapProps) => {
+const TrafficMap = ({ points, isDark, center, userLocation }: TrafficMapProps) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef<L.CircleMarker[]>([]);
+  const userMarkerRef = useRef<L.Marker | null>(null);
   const [mapKey, setMapKey] = useState(0);
 
   const defaultCenter = center || { lat: 40.7128, lng: -74.006 };
@@ -136,6 +138,46 @@ const TrafficMap = ({ points, isDark, center }: TrafficMapProps) => {
       }
     });
   }, [points]);
+
+  // Add user location marker
+  useEffect(() => {
+    if (!mapRef.current) return;
+    const map = mapRef.current;
+
+    // Remove existing user marker
+    if (userMarkerRef.current) {
+      try {
+        userMarkerRef.current.remove();
+      } catch (e) {}
+      userMarkerRef.current = null;
+    }
+
+    if (userLocation) {
+      const userIcon = L.divIcon({
+        className: 'user-location-marker',
+        html: `
+          <div style="position: relative;">
+            <div style="width: 20px; height: 20px; background: #3b82f6; border: 3px solid white; border-radius: 50%; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.5);"></div>
+            <div style="position: absolute; top: -2px; left: -2px; width: 24px; height: 24px; background: rgba(59, 130, 246, 0.3); border-radius: 50%; animation: pulse 2s infinite;"></div>
+          </div>
+        `,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+      });
+
+      const marker = L.marker([userLocation.lat, userLocation.lng], { icon: userIcon })
+        .bindPopup(`
+          <div style="padding: 8px; min-width: 120px;">
+            <h3 style="font-weight: 600; font-size: 14px; margin: 0; color: #0f172a;">📍 Your Location</h3>
+            <p style="font-size: 12px; margin: 4px 0 0; color: #475569;">Lat: ${userLocation.lat.toFixed(4)}</p>
+            <p style="font-size: 12px; margin: 4px 0 0; color: #475569;">Lng: ${userLocation.lng.toFixed(4)}</p>
+          </div>
+        `)
+        .addTo(map);
+      
+      userMarkerRef.current = marker;
+    }
+  }, [userLocation]);
 
   return (
     <div className="relative w-full h-[500px] md:h-[600px] rounded-xl overflow-hidden">

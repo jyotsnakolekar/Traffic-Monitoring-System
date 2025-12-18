@@ -86,6 +86,7 @@ const Index = () => {
                 points={data?.points || []} 
                 isDark={isDark} 
                 center={{ lat: currentLocation.lat, lng: currentLocation.lng }}
+                userLocation={lat && lng ? { lat, lng } : null}
               />
             </div>
           </section>
