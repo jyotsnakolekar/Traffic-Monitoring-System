@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, MapPin, Globe, Navigation, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,19 @@ const LocationSearch = ({ onLocationSelect, onLiveLocation, isLoadingLocation }:
   const [scope, setScope] = useState<'world' | string>('world');
   const [searchQuery, setSearchQuery] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const availableCities = useMemo(() => {
     if (scope === 'world') {
@@ -76,7 +89,7 @@ const LocationSearch = ({ onLocationSelect, onLiveLocation, isLoadingLocation }:
         </div>
 
         {/* City Search */}
-        <div className="flex-1 relative">
+        <div className="flex-1 relative" ref={dropdownRef}>
           <label className="text-sm text-muted-foreground mb-1.5 block">
             {scope === 'world' ? 'Search any city' : `Search cities in ${countries.find(c => c.code === scope)?.name || ''}`}
           </label>
